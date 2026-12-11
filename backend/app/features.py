@@ -1,7 +1,9 @@
 # Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved.
-"""Tenant-facing features that admins can switch on or off.
+"""The hub entries (dashboards) that admins can switch on or off for tenants.
 
-The catalogue is code (what exists); the enabled/disabled state is stored through the repository.
+The catalogue is code (what exists); the enabled/disabled state is stored through the repository. It applies to every tenant. The hub reads it
+(GET /api/internal/hub-features) and hides the entries that are off. Overview, Settings and Users are not here: they are always shown.
+`key` is the hub's own name for the entry and must match src/console/features.ts in the hub.
 """
 from dataclasses import dataclass
 
@@ -16,11 +18,15 @@ class Feature:
 
 
 CATALOGUE: list[Feature] = [
-    Feature("dashboard", "Usage dashboard", "Charts of compute, storage and API usage for the tenant.", "chart", True),
-    Feature("api_keys", "API keys", "Create and revoke API keys for the tenant's applications.", "key", True),
-    Feature("team", "Team members", "Invite colleagues and manage who can sign in.", "users", True),
-    Feature("billing", "Billing and invoices", "View invoices and the current month's spend.", "card", False),
-    Feature("support", "Support tickets", "Open and follow support requests with the ReLU team.", "help", False),
+    Feature("deploy", "AppDeploy", "Deploy an app from a repository.", "rocket", True),
+    Feature("apps", "Your apps", "The tenant's running apps.", "grid", True),
+    Feature("functions", "Functions", "Serverless functions.", "bolt", True),
+    Feature("webhooks", "Webhooks", "Webhooks that call functions.", "hook", True),
+    Feature("databases", "Managed Database", "The tenant's managed databases.", "db", True),
+    Feature("chat", "Chat", "Team chat.", "chat", True),
+    Feature("mail", "Mail", "Webmail for the tenant.", "mail", True),
+    Feature("dns", "DNS", "The tenant's DNS records.", "globe", True),
+    Feature("docs", "Docs", "Platform documentation.", "book", True),
 ]
 
 

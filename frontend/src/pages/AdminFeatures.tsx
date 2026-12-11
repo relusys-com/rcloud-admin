@@ -5,7 +5,7 @@ import AdminShell from '../components/AdminShell'
 
 interface Feature { key: string; title: string; description: string; icon: string; enabled: boolean }
 
-const ICONS: Record<string, string> = { chart: '#', key: '*', users: '@', card: '=', help: '?' }
+const ICONS: Record<string, string> = { rocket: '>', grid: '#', bolt: '~', hook: '&', db: '=', chat: '"', mail: '@', globe: 'o', book: '?' }
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -16,21 +16,21 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   )
 }
 
-/** Mock of what the tenant sees after login, built from the enabled features. */
+/** Mock of the hub's sidebar for a tenant, built from the enabled entries (Overview and Settings are always shown). */
 function TenantPreview({ features }: { features: Feature[] }) {
   const on = features.filter((f) => f.enabled)
   return (
     <div className="overflow-hidden rounded-xl border border-navy-700 bg-navy-950">
       <div className="flex items-center gap-2 border-b border-navy-700 bg-navy-800 px-4 py-2 text-xs text-slate-400">
         <span className="h-2 w-2 rounded-full bg-red-500" /><span className="h-2 w-2 rounded-full bg-amber-400" /><span className="h-2 w-2 rounded-full bg-emerald-500" />
-        <span className="ml-2">tenant.relucloud.example / home</span>
+        <span className="ml-2">hub / console</span>
       </div>
       <div className="flex min-h-[22rem]">
         <nav className="w-44 shrink-0 space-y-1 border-r border-navy-700 p-3 text-sm">
           <div className="rc-text-gradient mb-3 px-2 font-bold">ReLU Cloud</div>
-          <div className="rounded-lg bg-navy-800 px-2 py-1.5">Home</div>
+          <div className="rounded-lg bg-navy-800 px-2 py-1.5">Overview</div>
           {on.map((f) => <div key={f.key} className="rounded-lg px-2 py-1.5 text-slate-300">{ICONS[f.icon] ?? '-'} {f.title}</div>)}
-          {on.length === 0 && <p className="px-2 text-xs text-slate-500">No features enabled</p>}
+          {on.length === 0 && <p className="px-2 text-xs text-slate-500">No dashboards enabled</p>}
         </nav>
         <div className="flex-1 p-5">
           <h3 className="mb-1 font-semibold">Welcome back</h3>

@@ -5,7 +5,7 @@ import logging
 import secrets
 from typing import Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -218,6 +218,16 @@ def create_app(settings: Optional[Settings] = None, repo: Optional[TenantReposit
         state = merge(svc.repo.get_feature_flags())
         return [{"key": f.key, "title": f.title, "description": f.description, "icon": f.icon,
                  "enabled": state[f.key]} for f in CATALOGUE]
+
+    @app.get("/api/internal/hub-features")
+    def hub_features(x_features_secret: Optional[str] = Header(default=None)):
+        """Which hub entries are switched on, for the hub's backend (never a browser). Read-only, no tenant data. Without HUB_FEATURES_SECRET the route does not exist."""
+        import hmac
+        if not s.hub_features_secret:
+            raise HTTPException(404, "not found")
+        if not hmac.compare_digest((x_features_secret or "").encode(), s.hub_features_secret.encode()):
+            raise HTTPException(403, "invalid secret")
+        return JSONResponse(merge(svc.repo.get_feature_flags()), headers={"Cache-Control": "no-store"})
 
     @app.get("/api/admin/features")
     def list_features(_: str = Depends(operator)):

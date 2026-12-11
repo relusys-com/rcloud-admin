@@ -102,13 +102,58 @@ def test_login_and_protection(tmp_path):
 def test_feature_flags(ctx):
     c, _ = ctx
     feats = {f["key"]: f["enabled"] for f in c.get("/api/admin/features").json()}
-    assert feats["dashboard"] is True and feats["billing"] is False
-    r = c.put("/api/admin/features/billing", json={"enabled": True})
-    assert r.status_code == 200 and {f["key"]: f["enabled"] for f in r.json()}["billing"] is True
-    assert {f["key"]: f["enabled"] for f in c.get("/api/admin/features").json()}["billing"] is True
+    assert set(feats) == {"deploy", "apps", "functions", "webhooks", "databases", "chat", "mail", "dns", "docs"} and all(feats.values())
+    r = c.put("/api/admin/features/chat", json={"enabled": False})
+    assert r.status_code == 200 and {f["key"]: f["enabled"] for f in r.json()}["chat"] is False
+    assert {f["key"]: f["enabled"] for f in c.get("/api/admin/features").json()}["chat"] is False
     assert c.put("/api/admin/features/nope", json={"enabled": True}).status_code == 404
     c.headers.pop("authorization")
     assert c.get("/api/admin/features").status_code == 401
+
+
+HUB_SECRET = "hub-features-secret-0123456789abcdef"
+
+
+def _hub_ctx(tmp_path, secret=HUB_SECRET):
+    s = Settings(data_dir=str(tmp_path), action_token_secret=ACTION_SECRET, admin_password=ADMIN_PASSWORD, session_secret=SESSION_SECRET,
+                 rate_limit_per_minute=100, hub_features_secret=secret)
+    s.validate()
+    c = TestClient(create_app(s, JsonFileTenantRepository(str(tmp_path))))
+    tok = c.post("/api/admin/login", json={"username": "admin", "password": ADMIN_PASSWORD}).json()["token"]
+    return c, {"authorization": f"Bearer {tok}"}
+
+
+def test_the_hub_reads_the_switches_with_the_shared_secret_and_sees_a_change_at_once(tmp_path):
+    c, admin = _hub_ctx(tmp_path)
+    got = c.get("/api/internal/hub-features", headers={"x-features-secret": HUB_SECRET})
+    assert got.status_code == 200 and got.headers["cache-control"] == "no-store" and all(got.json().values()) and "chat" in got.json()
+    assert c.put("/api/admin/features/mail", json={"enabled": False}, headers=admin).status_code == 200
+    assert c.get("/api/internal/hub-features", headers={"x-features-secret": HUB_SECRET}).json()["mail"] is False
+
+
+def test_the_hub_route_refuses_a_wrong_or_missing_secret_and_an_admin_token(tmp_path):
+    c, admin = _hub_ctx(tmp_path)
+    assert c.get("/api/internal/hub-features").status_code == 403
+    assert c.get("/api/internal/hub-features", headers={"x-features-secret": "wrong"}).status_code == 403
+    assert c.get("/api/internal/hub-features", headers=admin).status_code == 403          # an operator's token is not the hub's secret
+
+
+def test_without_a_secret_the_hub_route_does_not_exist(ctx):
+    c, _ = ctx
+    assert c.get("/api/internal/hub-features", headers={"x-features-secret": ""}).status_code == 404
+    assert c.get("/api/internal/hub-features", headers={"x-features-secret": "anything"}).status_code == 404
+
+
+def test_the_hub_route_carries_only_switches(tmp_path):
+    c, _ = _hub_ctx(tmp_path)
+    body = c.get("/api/internal/hub-features", headers={"x-features-secret": HUB_SECRET}).json()
+    assert all(isinstance(v, bool) for v in body.values()) and HUB_SECRET not in str(body)
+
+
+def test_a_short_hub_secret_is_refused_at_start(tmp_path):
+    from app.config import _check_console_url
+    s = Settings(data_dir=str(tmp_path), action_token_secret=ACTION_SECRET, admin_password=ADMIN_PASSWORD, session_secret=SESSION_SECRET, hub_features_secret="short")
+    assert any("HUB_FEATURES_SECRET" in p for p in _check_console_url(s))
 
 
 def test_profile_is_plan_and_sso_only(ctx):

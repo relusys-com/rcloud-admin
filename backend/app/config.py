@@ -40,6 +40,7 @@ class Settings:
     per_address_per_hour: int = 3   # how many requests one applicant email address may start per hour (stops using the form to mail someone else)
     database_url: str = ""          # postgresql://user:pass@host:port/tenant_onboarding ; empty = JSON file in data_dir
     engine_api_url: str = ""        # the REAL engine's base address (task D). Empty = the portal does not call it.
+    hub_features_secret: str = ""   # shared with the hub backend: lets it read which hub entries are switched on (GET /api/internal/hub-features). Empty = the route does not exist.
     console_url: str = ""           # where a new tenant signs in (the hub console, e.g. https://web.p.relucloud.in). Put in the "ready" email. Empty = no link.
     engine_create_timeout_seconds: int = 2100   # how long one Approve waits for the engine to finish making the tenant (the gateway must allow at least this)
     engine_url: str = ""            # local rcloud-engine, e.g. http://127.0.0.1:8100 ; empty = approvals are not sent anywhere
@@ -106,6 +107,7 @@ class Settings:
             per_address_per_hour=int(e("PER_ADDRESS_PER_HOUR") or 3),
             database_url=e("DATABASE_URL", ""),
             engine_api_url=e("ENGINE_API_URL", "").strip().rstrip("/"),
+            hub_features_secret=e("HUB_FEATURES_SECRET", "").strip(),
             console_url=e("CONSOLE_URL", "").strip().rstrip("/"),
             engine_create_timeout_seconds=int(e("ENGINE_CREATE_TIMEOUT_SECONDS") or 2100),
             engine_url=e("ENGINE_URL", "").rstrip("/"),
@@ -271,6 +273,8 @@ def _check_engine_api(s: "Settings") -> list[str]:
 def _check_console_url(s: "Settings") -> list[str]:
     """Where a new tenant signs in, shown in the ready email. Empty = no link. Only a plain address of a site: it goes into an email as a link."""
     problems: list[str] = []
+    if s.hub_features_secret and len(s.hub_features_secret) < 20:
+        problems.append("HUB_FEATURES_SECRET must be at least 20 characters")
     if s.console_url:
         cu = urlsplit(s.console_url)
         chost = (cu.hostname or "").lower()
