@@ -1,0 +1,56 @@
+/* Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved. */
+/* relucloud-theme :: color tokens
+ * Source of truth for the ReLU Cloud design system. Consumable directly as
+ * CSS custom properties by any app or fork — no build tooling required.
+ * Extracted from agents-serving/relucloud-web (the original marketing site).
+ */
+
+:root {
+  /* navy — base surface scale */
+  --rc-navy-950: #040812;
+  --rc-navy-900: #070d1f;
+  --rc-navy-800: #0d1630;
+  --rc-navy-700: #121f42;
+
+  /* brand — primary indigo */
+  --rc-brand-50:  #eef2ff;
+  --rc-brand-100: #e0e7ff;
+  --rc-brand-400: #818cf8;
+  --rc-brand-500: #6366f1;
+  --rc-brand-600: #4f46e5;
+  --rc-brand-700: #4338ca;
+
+  /* violet — accent */
+  --rc-violet-400: #a78bfa;
+  --rc-violet-500: #8b5cf6;
+  --rc-violet-600: #7c3aed;
+
+  /* cyan — accent */
+  --rc-cyan-400: #22d3ee;
+  --rc-cyan-500: #06b6d4;
+
+  /* amber — warning / highlight */
+  --rc-amber-300: #fcd34d;
+  --rc-amber-400: #fbbf24;
+  --rc-amber-500: #f59e0b;
+  --rc-amber-700: #b45309;
+  --rc-amber-800: #92400e;
+  --rc-amber-900: #78350f;
+  --rc-amber-950: #451a03;
+
+  /* emerald — success */
+  --rc-emerald-400: #34d399;
+  --rc-emerald-600: #059669;
+
+  /* semantic aliases — prefer these in app code over the raw scale above */
+  --rc-bg:           var(--rc-navy-900);
+  --rc-bg-raised:    var(--rc-navy-800);
+  --rc-bg-inset:     var(--rc-navy-950);
+  --rc-border:       var(--rc-navy-700);
+  --rc-fg:           #f1f5f9;
+  --rc-fg-muted:     #94a3b8;
+  --rc-accent:       var(--rc-brand-500);
+  --rc-accent-hover: var(--rc-brand-600);
+  --rc-success:      var(--rc-emerald-400);
+  --rc-warning:      var(--rc-amber-400);
+}

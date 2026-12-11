@@ -1,0 +1,15 @@
+/* Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved. */
+@import '@relucloud/theme/tokens/index.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .field { @apply w-full rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-brand-500 focus:outline-none; }
+  .label { @apply mb-1 block text-xs font-medium text-slate-400; }
+  .btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-50; }
+  .btn-primary { @apply bg-brand-600 hover:bg-brand-500; }
+  .btn-danger { @apply bg-amber-700 hover:bg-amber-500; }
+  .btn-ghost { @apply border border-navy-700 text-slate-300 hover:bg-navy-800; }
+  .err { @apply mt-1 text-xs text-amber-400; }
+}

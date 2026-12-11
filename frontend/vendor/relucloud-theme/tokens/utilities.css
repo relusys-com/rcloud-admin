@@ -1,0 +1,45 @@
+/* Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved. */
+/* relucloud-theme :: shared visual utility classes
+ * Plain CSS (no Tailwind dependency) so these apply to any consumer,
+ * including third-party forks themed via override stylesheets.
+ */
+
+.rc-glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.rc-glass-hover {
+  transition: all 0.3s;
+}
+.rc-glass-hover:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(99, 102, 241, 0.4);
+  box-shadow: 0 0 30px rgba(99, 102, 241, 0.12);
+  transform: translateY(-2px);
+}
+.rc-glow-brand {
+  box-shadow: 0 0 40px rgba(99, 102, 241, 0.3);
+}
+.rc-glow-cyan {
+  box-shadow: 0 0 40px rgba(34, 211, 238, 0.2);
+}
+.rc-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.rc-section-glow {
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(99, 102, 241, 0.12), transparent);
+}
+.rc-text-gradient {
+  background-image: linear-gradient(to right, var(--rc-brand-400), var(--rc-violet-400), var(--rc-cyan-400));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.rc-text-gradient-subtle {
+  background-image: linear-gradient(to right, #ffffff, #cbd5e1);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}

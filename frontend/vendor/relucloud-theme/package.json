@@ -1,0 +1,16 @@
+{
+  "name": "@relucloud/theme",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Portable ReLU Cloud design system — CSS tokens, Tailwind preset, and React primitives shared across tenant-portal and all *.p.relucloud.in services.",
+  "main": "react/src/index.ts",
+  "exports": {
+    ".": "./react/src/index.ts",
+    "./tokens/*": "./tokens/*",
+    "./tailwind-preset": "./tailwind-preset.js"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

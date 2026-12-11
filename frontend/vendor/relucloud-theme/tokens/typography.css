@@ -1,0 +1,25 @@
+/* Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved. */
+/* relucloud-theme :: typography tokens */
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/JetBrainsMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --rc-font-sans: 'Inter', system-ui, sans-serif;
+  --rc-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Inter is loaded via Google Fonts <link> in each consuming app's index.html
+   (see README) rather than self-hosted here, matching the original site. */

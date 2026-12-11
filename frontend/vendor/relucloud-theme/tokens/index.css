@@ -1,0 +1,16 @@
+/* Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved. */
+/* relucloud-theme :: single entry point — import this one file */
+
+@import './colors.css';
+@import './typography.css';
+@import './utilities.css';
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--rc-bg);
+    color: var(--rc-fg);
+    font-family: var(--rc-font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
