@@ -1,0 +1,65 @@
+# Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved.
+# Tests for the tenant onboarding portal: the backend (pytest) and the frontend (type-check and production build).
+# Runs only when something under backend/, frontend/ or deploy/ (or this file) changes, so it does not slow other pull requests.
+# Needs no secrets and no network service: the backend tests use mocks for the engine, the mail server and the CAPTCHA provider, and a throwaway Postgres
+# for the repository tests (a service container below). They need nothing from the platform.
+name: Portal tests
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "deploy/**"
+      - ".github/workflows/portal-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: self-hosted
+    name: Backend (pytest)
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-throwaway
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python3 -m venv .ci-venv
+          .ci-venv/bin/pip install --upgrade pip
+          .ci-venv/bin/pip install -r requirements.txt aiosmtpd
+      - name: Run pytest (including the real-Postgres and SMTP/TLS tests)
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:ci-only-throwaway@localhost:5432/postgres
+        run: .ci-venv/bin/python -m pytest tests -q -p no:cacheprovider
+
+  frontend:
+    runs-on: self-hosted
+    name: Frontend (type-check and build)
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - run: npm run build

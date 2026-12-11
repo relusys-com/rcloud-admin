@@ -1,10 +1,13 @@
 # Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved.
 .env
+data/*
+!data/.gitkeep
 node_modules/
-dist/
-.venv/
-__pycache__/
-.pytest_cache/
+.next/
 *.swp
 *.swo
 *~
+__pycache__/
+.pytest_cache/
+dist/
+.venv/

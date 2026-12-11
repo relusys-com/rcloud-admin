@@ -1,0 +1,36 @@
+{
+  "clientId": "tenant-onboarding-portal",
+  "name": "ReLU Tenant Onboarding Portal (admin sign-in)",
+  "description": "Admin pages of the tenant onboarding portal. A public client: authorization code flow with PKCE, no secret.",
+  "protocol": "openid-connect",
+  "enabled": true,
+  "publicClient": true,
+  "standardFlowEnabled": true,
+  "directAccessGrantsEnabled": false,
+  "implicitFlowEnabled": false,
+  "serviceAccountsEnabled": false,
+  "consentRequired": false,
+  "frontchannelLogout": true,
+  "rootUrl": "http://localhost:5173",
+  "baseUrl": "/admin/requests",
+  "redirectUris": [
+    "http://localhost:5173/auth/callback"
+  ],
+  "webOrigins": [
+    "http://localhost:5173"
+  ],
+  "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "post.logout.redirect.uris": "http://localhost:5173/onboard",
+    "access.token.lifespan": "900"
+  },
+  "defaultClientScopes": [
+    "basic",
+    "profile",
+    "email",
+    "roles",
+    "web-origins",
+    "tenant-onboarding-portal-audience"
+  ],
+  "optionalClientScopes": []
+}

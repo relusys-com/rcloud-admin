@@ -1,0 +1,14 @@
+# Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved.
+# Build context is the portal folder (the one holding backend/ and frontend/).
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY frontend/package*.json ./
+COPY frontend/vendor ./vendor
+RUN npm ci
+COPY frontend/ .
+RUN npm run build
+
+FROM nginx:alpine
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80

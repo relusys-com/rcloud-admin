@@ -1,0 +1,21 @@
+{
+  "name": "tenant-onboarding-portal-audience",
+  "description": "Puts the portal's client id in the access token's audience so the portal can refuse tokens meant for other applications.",
+  "protocol": "openid-connect",
+  "attributes": {
+    "include.in.token.scope": "false",
+    "display.on.consent.screen": "false"
+  },
+  "protocolMappers": [
+    {
+      "name": "audience-tenant-onboarding-portal",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-audience-mapper",
+      "config": {
+        "included.client.audience": "tenant-onboarding-portal",
+        "id.token.claim": "false",
+        "access.token.claim": "true"
+      }
+    }
+  ]
+}

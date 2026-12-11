@@ -1,0 +1,59 @@
+# Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved.
+# The tenant onboarding portal as ONE app: a gateway (frontend + /api proxy) and the API. Only the gateway is exposed.
+# Secrets come from .env (see .env.deploy.example). Each service is given ONLY the names it reads, listed below; there is no env_file, so a secret one
+# service needs is not in the other's environment. A name with no value is taken from .env if set there and left UNSET otherwise (never an empty
+# string), so the code's own defaults and its refusal to start without a secret both still apply.
+services:
+  gateway:
+    build: { context: .., dockerfile: deploy/Dockerfile.web }
+    expose: ["80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  api:
+    build: { context: .., dockerfile: deploy/Dockerfile.backend }
+    expose: ["8000"]
+    environment:
+      APP_ENV:
+      APP_BASE_URL:
+      ACTION_TOKEN_SECRET:
+      ACTION_TOKEN_TTL_HOURS:
+      CONFIRM_TOKEN_TTL_HOURS:
+      OPS_EMAIL:
+      MAIL_FROM:
+      MAIL_REPLY_TO:
+      APPLICANT_MAIL:
+      SMTP_HOST:
+      SMTP_PORT:
+      SMTP_TLS:
+      SMTP_USER:
+      SMTP_PASSWORD:
+      KEYCLOAK_URL:
+      KEYCLOAK_REALM:
+      KEYCLOAK_CLIENT_ID:
+      KEYCLOAK_AUDIENCE:
+      ADMIN_ROLES:
+      ADMIN_USERNAME:
+      ADMIN_PASSWORD:
+      SESSION_SECRET:
+      SESSION_TTL_HOURS:
+      RATE_LIMIT_PER_MINUTE:
+      PER_ADDRESS_PER_HOUR:
+      CAPTCHA_PROVIDER:
+      CAPTCHA_SITE_KEY:
+      CAPTCHA_SECRET:
+      CAPTCHA_REQUIRED:
+      EMBED_ORIGINS:
+      DATABASE_URL:
+      # Both empty = no engine call (the supported setting until decision A8). Nothing in this file or the repository supplies or renews the token.
+      ENGINE_API_URL:
+      ENGINE_CREATE_TIMEOUT_SECONDS:
+      CONSOLE_URL:
+      CORS_ORIGINS:
+    volumes:
+      # The JSON store (used when DATABASE_URL is empty). A NAMED volume, so a redeploy of the app does not empty it; see README, "Where the data lives".
+      - portal-data:/data
+    restart: unless-stopped
+
+volumes:
+  portal-data:
